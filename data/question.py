@@ -68,14 +68,14 @@ def fill_null_product_category():
             cur.execute("""""")
             return cur.fetchall()
 
-# 9- Müşteri harcama sıralaması (RANK)
+# 9- Siparişleri tutara göre sırala (RANK)
 def rank_customers_by_spending():
     with connect_db() as conn:
         with conn.cursor() as cur:
             cur.execute("""""")
             return cur.fetchall()
 
-# 10- Müşteri siparişlerinde running total
+# 10- Siparişlerde running total (order_id sırasıyla, tüm siparişler boyunca)
 def running_total_per_customer():
     with connect_db() as conn:
         with conn.cursor() as cur:
@@ -89,7 +89,7 @@ def get_electronics_and_appliances():
             cur.execute("""""")
             return cur.fetchall()
 
-# 12- Tüm siparişler ve eksik siparişler (UNION ALL)
+# 12- Tüm siparişler + siparişi olmayan müşteriler (LEFT JOIN veya UNION ALL)
 def get_orders_with_missing_customers():
     with connect_db() as conn:
         with conn.cursor() as cur:

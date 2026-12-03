@@ -94,27 +94,32 @@ python tests/test_question.py
 
 3. **customers** tablosundan müşterinin ismini ve isminin **ilk 3 harfini** `short_name` ismiyle getir. (`full_name`, `short_name`)
 
-4. **customers** tablosundan müşterinin ismini ve emailinin **@ işaretinin sağ tarafını** (domain) getir. (`full_name`, `domain`)
+4. **customers** tablosundan müşterinin ismini ve emailinin **@ işaretinin sağ tarafını** (domain) getir. (`full_name`, `domain` — @ içermeyen emaillerde ne döndüğü önemli değil)
 
-5. Tüm müşterilerin **isim ile emaili** birleştirerek `full_info` ismiyle döndür. Format: `'isim - email'` (`full_info`)
+5. Tüm müşterilerin **isim ile emaili** birleştirerek `full_info` ismiyle döndür. Format: `'isim - email'` (`full_info` — `CONCAT` ile ya da `||` operatörüyle birleştirebilirsin)
 
 6. **orders** tablosundan tüm tutarları **INTEGER'a** çevirip `order_id` ile birlikte döndür. (`order_id`, `total_amount_int`)
 
-7. Müşterilerin ismini ve emaillerindeki **@ işaretinin kaçıncı indekste** olduğunu `at_position` ismiyle döndür. (`full_name`, `at_position`)
+7. Müşterilerin ismini ve emaillerindeki **@ işaretinin kaçıncı karakter** olduğunu `at_position` ismiyle döndür. (`full_name`, `at_position` — saymaya 1'den başla, `POSITION` zaten böyle sayar; @ yoksa 0)
 
 8. **products** tablosundan ürün ismini ve kategorisini `product_category` ismiyle döndür. Eğer kategori **NULL** ise `'Unknown'` ile değiştir. (`product_name`, `product_category`)
 
 ### Bölüm 2: Window Functions
 
-9. **orders** tablosundan `customer_id`, `total_amount` ve toplam harcamaya göre sıralamayı (`RANK`) `rank_by_spend` ismiyle döndür. (`customer_id`, `total_amount`, `rank_by_spend`)
+9. **orders** tablosundaki her siparişi `total_amount` değerine göre **büyükten küçüğe** sırala ve sırasını (`RANK`) `rank_by_spend` ismiyle döndür. En yüksek tutar 1 olur, eşit tutarlar aynı sırayı alır. (`customer_id`, `total_amount`, `rank_by_spend`)
 
-10. Siparişlere göre **çalışan toplamı** (Running Total — `SUM OVER`) hesapla. (`order_id`, `customer_id`, `total_amount`, `running_total`)
+10. Siparişlerin **çalışan toplamını** (running total) hesapla: her satırda, o siparişe kadar (`order_id` sırasıyla) tüm siparişlerin `total_amount` toplamı olsun. Müşteri bazında değil, bütün siparişler boyunca tek bir toplam. (`order_id`, `customer_id`, `total_amount`, `running_total`)
+
+    > **İpucu:** `RANK() OVER (ORDER BY ...)` gibi `SUM(sütun) OVER (ORDER BY ...)` da yazılabilir; sıradaki satıra kadar olan satırların toplamını verir.
 
 ### Bölüm 3: UNION
 
 11. **Electronics** ve **Appliances** kategorisindeki ürünleri tek listede getir. (`product_name`, `category`)
 
-12. Tüm siparişler ve siparişi olmayan müşterileri birleştir. (`customer_id`, `total_amount` — siparişi olmayanlarda `total_amount` NULL)
+    > **İpucu:** `UNION`, aynı sütunları seçen iki sorgunun sonucunu alt alta tek listede birleştirir (tekrar eden satırları atar):
+    > `SELECT ... FROM products WHERE ... UNION SELECT ... FROM products WHERE ...`
+
+12. Tüm siparişleri ve siparişi olmayan müşterileri tek listede getir. (`customer_id`, `total_amount` — her sipariş bir satır; siparişi olmayan müşteriler de birer satır, `total_amount` NULL. `LEFT JOIN` ile ya da `UNION ALL` ile yapılabilir)
 
 ---
 
