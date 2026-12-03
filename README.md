@@ -7,7 +7,7 @@
 
 ### Mac / Linux
 ```bash
-python -m venv venv
+python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
@@ -25,7 +25,7 @@ Tablolar ve veriler `scripts/setup.sql` dosyasında.
 
 1. PostgreSQL'in bilgisayarınızda kurulu ve çalışır durumda olduğundan emin olun.
 2. Tabloları kurun (iki yoldan biri):
-   - **pgAdmin ile:** `scripts/setup.sql` dosyasını Query Tool'da açın ve **tamamını tek seferde** çalıştırın (F5). Komutları tek tek seçip çalıştırmayın.
+   - **pgAdmin ile:** Sol menüde **`postgres`** veritabanına sağ tıklayıp **Query Tool**'u açın (testler bu veritabanına bağlanır). `scripts/setup.sql` dosyasını burada açın ve **tamamını tek seferde** çalıştırın (F5). Komutları tek tek seçip çalıştırmayın.
    - **Terminalden:** `data/question.py` içindeki şifreyi kendi şifrenizle değiştirin, sonra `python scripts/init_db.py` çalıştırın.
 3. Tabloların doğru oluştuğundan emin olmak için her tabloya birer `SELECT *` sorgusu atın.
 
@@ -44,7 +44,7 @@ Tablolar ve veriler `scripts/setup.sql` dosyasında.
 
 - Sadece `data/question.py` dosyasında çalışın.
 - Her fonksiyon içindeki boş `cursor.execute('')` satırına SQL sorgunuzu yazın.
-- Diğer dosyaları değiştirmeyin.
+- Diğer dosyaları değiştirmeyin (`tests/test_question.py` içindeki `USER_ID` satırı hariç).
 
 ## Testleri Çalıştırma
 
@@ -52,10 +52,16 @@ Tablolar ve veriler `scripts/setup.sql` dosyasında.
 python watch.py
 ```
 
-Tek seferlik (skorun Kaizu'ya gitmesi için bu komutu kullan, `pytest` ile çalıştırırsan skor gönderilmez):
+Bu komut dosya değişikliklerini izler ve her kaydettiğinizde testleri otomatik çalıştırır. **Skorunu Kaizu'ya da gönderir.**
+
+Tek seferlik çalıştırmak için:
 ```bash
 python tests/test_question.py
 ```
+
+> ⚠️ **Skorun Kaizu'ya gitmesi için** testleri yukarıdaki iki komuttan biriyle çalıştır.
+> `pytest` komutu ya da VS Code'un test butonu sadece testleri çalıştırır, **skoru göndermez.**
+> Göndermeden önce `tests/test_question.py` dosyasının başındaki `USER_ID`'nin kendi ID'n olduğundan emin ol.
 
 ## Tablolar
 
@@ -90,19 +96,21 @@ python tests/test_question.py
 
 1. **customers** tablosundaki `NULL` emailleri `'unknown@example.com'` ile değiştir. (`UPDATE` sorgusu — değer döndürmez)
 
+   > **İpucu:** `UPDATE tablo SET sütun = yeni_değer WHERE koşul;` — `WHERE` yazmazsan tablodaki **tüm** satırlar değişir.
+
 2. Email adresi içinde **'@' işareti geçmeyen** kayıtları bul. (Tüm sütunlar)
 
 3. **customers** tablosundan müşterinin ismini ve isminin **ilk 3 harfini** `short_name` ismiyle getir. (`full_name`, `short_name`)
 
 4. **customers** tablosundan müşterinin ismini ve emailinin **@ işaretinin sağ tarafını** (domain) getir. (`full_name`, `domain` — @ içermeyen emaillerde ne döndüğü önemli değil)
 
-5. Tüm müşterilerin **isim ile emaili** birleştirerek `full_info` ismiyle döndür. Format: `'isim - email'` (`full_info` — `CONCAT` ile ya da `||` operatörüyle birleştirebilirsin)
+5. Tüm müşterilerin **isim ile emaili** birleştirerek `full_info` ismiyle döndür. Format: `'isim - email'` (Tek sütun: `full_info` — `CONCAT` ile ya da `||` operatörüyle birleştirebilirsin)
 
 6. **orders** tablosundan tüm tutarları **INTEGER'a** çevirip `order_id` ile birlikte döndür. (`order_id`, `total_amount_int`)
 
 7. Müşterilerin ismini ve emaillerindeki **@ işaretinin kaçıncı karakter** olduğunu `at_position` ismiyle döndür. (`full_name`, `at_position` — saymaya 1'den başla, `POSITION` zaten böyle sayar; @ yoksa 0)
 
-8. **products** tablosundan ürün ismini ve kategorisini `product_category` ismiyle döndür. Eğer kategori **NULL** ise `'Unknown'` ile değiştir. (`product_name`, `product_category`)
+8. **products** tablosundan ürün ismini ve kategorisini `product_category` ismiyle döndür. Kategori **NULL** ise yerine `'Unknown'` göster. Tabloyu güncelleme, sadece `SELECT` ile göster. (`product_name`, `product_category`)
 
 ### Bölüm 2: Window Functions
 
@@ -119,23 +127,25 @@ python tests/test_question.py
     > **İpucu:** `UNION`, aynı sütunları seçen iki sorgunun sonucunu alt alta tek listede birleştirir (tekrar eden satırları atar):
     > `SELECT ... FROM products WHERE ... UNION SELECT ... FROM products WHERE ...`
 
-12. Tüm siparişleri ve siparişi olmayan müşterileri tek listede getir. (`customer_id`, `total_amount` — her sipariş bir satır; siparişi olmayan müşteriler de birer satır, `total_amount` NULL. `LEFT JOIN` ile ya da `UNION ALL` ile yapılabilir)
+12. Tüm siparişleri ve siparişi olmayan müşterileri tek listede getir. (`customer_id`, `total_amount` — her sipariş bir satır; siparişi olmayan müşteriler de kendi `customer_id`'leriyle birer satır, `total_amount` NULL. `LEFT JOIN` ile ya da `UNION ALL` ile yapılabilir)
 
 ---
 
 ## İpucu: Ayrı Schema Kullanmak
 
-Localinizdeki PostgreSQL'de başka projelerin tablolarıyla karışmasın istiyorsanız (aynı tablo adları başka projelerde de var), tabloları ayrı bir schema'da kurabilirsiniz. `scripts/setup.sql` dosyasının **en başına** şu iki satırı ekleyip dosyanın tamamını çalıştırın:
+Localinizdeki PostgreSQL'de başka projelerin tablolarıyla karışmasın istiyorsanız (aynı tablo adları başka projelerde de var), bu projenin tablolarını ayrı bir schema'da tutabilirsiniz:
 
-```sql
-CREATE SCHEMA IF NOT EXISTS data5;
-SET search_path TO data5;
-```
+1. `data/question.py` dosyasının başındaki `schema = 'public'` satırını `schema = 'data5'` yapın.
+2. Tabloları kurun (iki yoldan biri):
+   - **Terminalden:** `python scripts/init_db.py` — `data5` schema'sını kendisi oluşturur ve tabloları oraya kurar.
+   - **pgAdmin ile:** `scripts/setup.sql`'i Query Tool'da açın, en başına şu iki satırı ekleyip tamamını çalıştırın. Bu iki satırı dosyaya **kaydetmeyin** (kaydettiyseniz pushlamadan önce silin):
 
-Tablolar `data5` schema'sında kurulur. Sorgularınızda da schema adını kullanın:
+     ```sql
+     CREATE SCHEMA IF NOT EXISTS data5;
+     SET search_path TO data5;
+     ```
+3. Sorgularınızı **schema öneki olmadan** yazın (`data5.` yazmayın). Testler `connect_db()` ile bağlanır ve önce `data5` schema'sına bakar.
 
-```sql
-SELECT * FROM data5.customers;
-```
+pgAdmin'de kendi sorgularınızı denerken Query Tool'un başında bir kez `SET search_path TO data5;` çalıştırın, sonra yine öneksiz yazın.
 
-> **Önemli:** Bu sadece localinizde çalışırken kolaylık için. Pushlarken `setup.sql`'e eklediğiniz iki satırı ve sorgulardaki `data5.` öneklerini kaldırın; GitHub'daki otomatik test (CI) tabloları `public` schema'da kurar.
+> Pushlarken `schema = 'data5'` satırını değiştirmenize gerek yok: GitHub'daki otomatik test (CI) `init_db.py` ile tabloları bu schema'da kurar ve testler aynı şekilde çalışır.

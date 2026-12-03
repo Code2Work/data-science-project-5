@@ -3,13 +3,18 @@ import psycopg2
 ## Bu değeri localinde çalışırken kendi passwordün yap. Ama kodu pushlarken 'postgres' olarak bırak.
 password = 'postgres'
 
+## Tabloları ayrı bir schema'ya kurduysan (README → "İpucu: Ayrı Schema Kullanmak") burayı o schema'nın adı yap.
+## Pushlarken değiştirmene gerek yok.
+schema = 'public'
+
 def connect_db():
     return psycopg2.connect(
         host="localhost",
         port=5432,
         database="postgres",
         user="postgres",
-        password=password
+        password=password,
+        options=f"-c search_path={schema},public"
     )
 
 # 1- Null emailleri 'unknown@example.com' ile değiştir
@@ -61,7 +66,7 @@ def find_at_position_in_email():
             cur.execute("""""")
             return cur.fetchall()
 
-# 8- NULL kategoriye 'Unknown' yaz
+# 8- NULL kategoriyi 'Unknown' olarak göster (COALESCE, tabloyu değiştirme)
 def fill_null_product_category():
     with connect_db() as conn:
         with conn.cursor() as cur:

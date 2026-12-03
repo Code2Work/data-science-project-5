@@ -164,7 +164,7 @@ def test_get_email_domains():
 def test_concat_name_and_email():
     result = concat_name_and_email()
     assert isinstance(result, list)
-    assert all(len(r) == 1 for r in result)
+    assert all(len(r) == 1 for r in result), "Tek sütun bekleniyor: full_info ('isim - email')"
     assert len(result) == 8
     infos = [r[0] for r in result]
     expected = {f'{n} - {e}' for n, e in EXPECTED_EMAILS.items() if n not in NULL_EMAIL_CUSTOMERS}
@@ -182,7 +182,7 @@ def test_cast_total_amount_to_integer():
     assert all(len(r) == 2 for r in result)
     assert len(result) == 5
     assert {r[0]: r[1] for r in result} == {1: 500, 2: 150, 3: 300, 4: 300, 5: 120}
-    assert all(isinstance(r[1], int) for r in result)
+    assert all(isinstance(r[1], int) for r in result), "total_amount_int INTEGER tipinde olmalı (CAST ... AS INTEGER)"
 
 
 # Q7: @ işaretinin pozisyonu (full_name, at_position) — POSITION 1'den başlar, yoksa 0
