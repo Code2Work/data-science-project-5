@@ -1,69 +1,27 @@
-import psycopg2
+"""Veritabanı tablolarını scripts/setup.sql'e göre baştan kurar.
 
-conn = psycopg2.connect(
-    host="localhost",
-    port=5432,
-    database="postgres",
-    user="postgres",
-    password="postgres"
-)
+- pgAdmin kullanıyorsan bu dosyaya gerek yok: scripts/setup.sql'i Query Tool'da aç
+  ve tamamını çalıştır.
+- Terminalden: python scripts/init_db.py
+  Bağlantı bilgileri data/question.py içindeki connect_db() fonksiyonundan gelir;
+  şifreni orada güncellediysen burada da geçerlidir.
+
+Tekrar çalıştırmak güvenlidir: tablolar her seferinde silinip baştan kurulur.
+"""
+import os
+import sys
+
+KOK = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+sys.path.append(KOK)
+from data.question import connect_db  # noqa: E402
+
+with open(os.path.join(KOK, 'scripts', 'setup.sql'), encoding='utf-8') as f:
+    sql = f.read()
+
+conn = connect_db()
 cur = conn.cursor()
-
-# Önceki çalıştırmalardan / diğer projelerden kalan tabloları temizle
-cur.execute("DROP TABLE IF EXISTS customers, orders, products CASCADE;")
-
-cur.execute("""
-CREATE TABLE IF NOT EXISTS customers (
-    customer_id SERIAL PRIMARY KEY,
-    full_name VARCHAR(100),
-    email VARCHAR(100),
-    signup_date DATE
-);
-""")
-
-cur.execute("""
-CREATE TABLE IF NOT EXISTS orders (
-    order_id SERIAL PRIMARY KEY,
-    customer_id INT REFERENCES customers(customer_id),
-    order_date DATE,
-    total_amount NUMERIC(10,2),
-    status VARCHAR(20)
-);
-""")
-
-cur.execute("""
-CREATE TABLE IF NOT EXISTS products (
-    product_id SERIAL PRIMARY KEY,
-    product_name VARCHAR(100),
-    price NUMERIC(10,2),
-    category VARCHAR(50)
-);
-""")
-
-cur.execute("""
-INSERT INTO customers (full_name, email, signup_date) VALUES
-('Ali Veli', 'ali@example.com', '2023-01-01'),
-('Ayşe Yılmaz', 'ayse@example.com', '2023-02-15'),
-('Mehmet Can', 'mehmet@example.com', '2022-12-10'),
-('Zeynep Ak', NULL, '2023-03-01'),
-('Deniz Yıldız', 'denizyildiz.com', '2023-04-01');
-""")
-
-cur.execute("""
-INSERT INTO orders (customer_id, order_date, total_amount, status) VALUES
-(1, '2024-01-10', 500.00, 'completed'),
-(2, '2024-01-12', 150.00, 'pending'),
-(3, '2024-01-15', 300.00, 'completed');
-""")
-
-cur.execute("""
-INSERT INTO products (product_name, price, category) VALUES
-('Laptop', 1500.00, 'Electronics'),
-('Tablet', 800.00, 'Electronics'),
-('Buzdolabı', 1200.00, 'Appliances'),
-('Mouse', 250.00, NULL);
-""")
-
+cur.execute(sql)
 conn.commit()
 cur.close()
 conn.close()
+print("Tablolar scripts/setup.sql'e göre baştan kuruldu.")
